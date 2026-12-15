@@ -123,6 +123,13 @@ class BAP_Database {
 		dbDelta( $sql_activity );
 		dbDelta( $sql_notifications );
 
+		if ( class_exists( 'BAP_Auth_OTP' ) ) {
+			BAP_Auth_OTP::install_table();
+		}
+		if ( class_exists( 'BAP_Suppliers' ) ) {
+			BAP_Suppliers::install_tables();
+		}
+
 		update_option( 'bap_db_version', BAP_DB_VERSION, false );
 	}
 

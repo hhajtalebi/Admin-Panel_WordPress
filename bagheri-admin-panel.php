@@ -3,7 +3,7 @@
  * Plugin Name:       Bagheri Admin Panel
  * Plugin URI:        https://bagheri-tools.example/bagheri-admin-panel
  * Description:       پنل مدیریت اختصاصی فروشگاه ابزار و یراق باقری؛ داشبورد، محصولات، سفارشات، مشتریان، انبار، کوپن‌ها، گزارش‌ها، محتوا و تنظیمات، همه در یک محیط واحد و فارسی.
- * Version:           1.4.2
+ * Version:           1.5.0
  * Author:            Bagheri Dev Team
  * Author URI:        https://bagheri-tools.example
  * License:           GPL-2.0-or-later
@@ -20,7 +20,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'BAP_VERSION', '1.4.2' );
+define( 'BAP_VERSION', '1.5.0' );
 define( 'BAP_PLUGIN_FILE', __FILE__ );
 define( 'BAP_PLUGIN_DIR', plugin_dir_path( __FILE__ ) );
 define( 'BAP_PLUGIN_URL', plugin_dir_url( __FILE__ ) );
@@ -39,6 +39,9 @@ require_once BAP_PLUGIN_DIR . 'includes/class-bap-template.php';
 require_once BAP_PLUGIN_DIR . 'includes/class-bap-loader.php';
 require_once BAP_PLUGIN_DIR . 'includes/class-bap-transfer-reference.php';
 require_once BAP_PLUGIN_DIR . 'includes/class-bap-shipment.php';
+require_once BAP_PLUGIN_DIR . 'includes/class-bap-auth-otp.php';
+require_once BAP_PLUGIN_DIR . 'includes/class-bap-suppliers.php';
+BAP_Auth_OTP::init();
 BAP_Transfer_Reference::init();
 
 // Hide download options in the classic WooCommerce editor; retain existing files.

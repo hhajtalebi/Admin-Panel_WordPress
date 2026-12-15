@@ -48,6 +48,10 @@ $tables = array(
 	$wpdb->prefix . 'stock_changes_bap',
 	$wpdb->prefix . 'activity_log_bap',
 	$wpdb->prefix . 'notifications_bap',
+	$wpdb->prefix . 'bap_otp_tokens',
+	$wpdb->prefix . 'bap_suppliers',
+	$wpdb->prefix . 'bap_purchase_orders',
+	$wpdb->prefix . 'bap_purchase_items',
 );
 foreach ( $tables as $t ) {
 	// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared
@@ -58,6 +62,8 @@ foreach ( $tables as $t ) {
 // 3. Capabilities.
 bap_test_assert( get_role( 'administrator' ) && get_role( 'administrator' )->has_cap( 'bap_access_panel' ), 'Administrator has bap_access_panel' );
 bap_test_assert( count( BAP_Capabilities::all() ) >= 12, 'At least 12 panel capabilities registered' );
+bap_test_assert( class_exists( 'BAP_Auth_OTP' ), 'BAP_Auth_OTP class loaded' );
+bap_test_assert( class_exists( 'BAP_Suppliers' ), 'BAP_Suppliers class loaded' );
 
 // 4. Settings round-trip.
 $saved = get_option( 'bap_settings', array() );

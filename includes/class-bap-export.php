@@ -108,6 +108,13 @@ class BAP_Export {
 				}
 				self::export_report( $args );
 				break;
+			case 'suppliers':
+			case 'purchases':
+				if ( ! BAP_Capabilities::user_can( 'bap_manage_inventory' ) ) {
+					wp_die( esc_html__( 'دسترسی غیرمجاز.', 'bagheri-admin-panel' ), '', array( 'response' => 403 ) );
+				}
+				self::export_suppliers( $args, $type );
+				break;
 			case 'coupons':
 				if ( ! BAP_Capabilities::user_can( 'bap_manage_coupons' ) ) {
 					wp_die( esc_html__( 'دسترسی غیرمجاز.', 'bagheri-admin-panel' ), '', array( 'response' => 403 ) );
@@ -559,6 +566,13 @@ class BAP_Export {
 				}
 				break;
 
+			case 'suppliers':
+			case 'purchases':
+				if ( ! BAP_Capabilities::user_can( 'bap_manage_inventory' ) ) {
+					wp_die( esc_html__( 'دسترسی غیرمجاز.', 'bagheri-admin-panel' ), '', array( 'response' => 403 ) );
+				}
+				self::export_suppliers( $args, $type );
+				break;
 			case 'coupons':
 				self::send_headers( 'bap-report-coupons' );
 				self::put_row( array( 'کد کوپن', 'تعداد استفاده', 'مجموع تخفیف' ) );
@@ -602,4 +616,70 @@ class BAP_Export {
 				break;
 		}
 	}
+
+	/**
+	 * Export suppliers or purchase orders to CSV or XLSX.
+	 *
+	 * @param array  $args Request arguments.
+	 * @param string $type suppliers|purchases.
+	 * @return void
+	 */
+	protected static function export_suppliers( $args, $type ) {
+		$format = isset( $args['format'] ) && 'xlsx' === $args['format'] ? 'xlsx' : 'csv';
+
+		if ( 'suppliers' === $type ) {
+			$filename = 'bap-suppliers-' . gmdate( 'Y-m-d' );
+			$headers  = array( 'شناسه', 'نام مسئول', 'شرکت / بازرگانی', 'تلفن', 'ایمیل', 'آدرس', 'یادداشت', 'تاریخ ثبت' );
+			$rows     = array();
+			$res      = BAP_Suppliers::query_suppliers( array( 'limit' => 1000 ) );
+			foreach ( $res['rows'] as $s ) {
+				$rows[] = array(
+					$s['id'],
+					$s['name'],
+					$s['company'],
+					$s['phone'],
+					$s['email'],
+					$s['address'],
+					$s['notes'],
+					$s['created_gmt'],
+				);
+			}
+		} else {
+			$filename = 'bap-purchase-orders-' . gmdate( 'Y-m-d' );
+			$headers  = array( 'شناسه سفارش', 'شماره فاکتور خرید', 'تأمین‌کننده', 'شماره حواله / فاکتور مبدأ', 'مبلغ کل خرید', 'وضعیت', 'یادداشت', 'تاریخ ثبت' );
+			$rows     = array();
+			$res      = BAP_Suppliers::query_purchase_orders( array( 'limit' => 1000 ) );
+			foreach ( $res['rows'] as $p ) {
+				$rows[] = array(
+					$p['id'],
+					$p['order_number'],
+					$p['supplier_name'],
+					$p['invoice_ref'],
+					$p['total_cost'],
+					'تحویل و ثبت انبار',
+					$p['notes'],
+					$p['created_gmt'],
+				);
+			}
+		}
+
+		if ( 'xlsx' === $format && class_exists( 'BAP_Xlsx' ) ) {
+			$data = array_merge( array( $headers ), $rows );
+			$bytes = BAP_Xlsx::build( 'تأمین و خرید', $data );
+			header( 'Content-Type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' );
+			header( 'Content-Disposition: attachment; filename="' . $filename . '.xlsx"' );
+			header( 'Content-Length: ' . strlen( $bytes ) );
+			header( 'Cache-Control: max-age=0' );
+			echo $bytes; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+			exit;
+		}
+
+		self::send_headers( $filename );
+		self::put_row( $headers );
+		foreach ( $rows as $row ) {
+			self::put_row( $row );
+		}
+		exit;
+	}
+
 }

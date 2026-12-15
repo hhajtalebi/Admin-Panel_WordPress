@@ -239,6 +239,9 @@ class BAP_Module_Customers {
 		foreach ( $meta as $k => $v ) {
 			update_user_meta( $user_id, $k, $v );
 		}
+		if ( isset( $post['customer_internal_notes'] ) ) {
+			update_user_meta( $user_id, '_bap_customer_internal_notes', sanitize_textarea_field( (string) $post['customer_internal_notes'] ) );
+		}
 		// Keep WooCommerce customer lookup table in sync when available.
 		if ( function_exists( 'wc_update_customer_lookup' ) ) {
 			// wc_update_customer_lookup expects an object with get_id(); WP_User has ID. Use the WC helper safely.
@@ -328,6 +331,9 @@ class BAP_Module_Customers {
 		);
 		foreach ( $meta as $k => $v ) {
 			update_user_meta( $user_id, $k, $v );
+		}
+		if ( isset( $post['customer_internal_notes'] ) ) {
+			update_user_meta( $user_id, '_bap_customer_internal_notes', sanitize_textarea_field( (string) $post['customer_internal_notes'] ) );
 		}
 
 		if ( $send_email ) {

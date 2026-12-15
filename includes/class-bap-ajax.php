@@ -223,6 +223,24 @@ class BAP_Ajax {
 			foreach ( $sku_q as $p ) {
 				$by_id[ $p->get_id() ] = $p;
 			}
+
+			// Barcode, brand, or model meta search
+			$meta_prods = wc_get_products(
+				array(
+					'limit'      => 5,
+					'status'     => array( 'publish', 'draft', 'pending', 'private' ),
+					'meta_query' => array(
+						'relation' => 'OR',
+						array( 'key' => '_bap_barcode', 'value' => $q, 'compare' => 'LIKE' ),
+						array( 'key' => '_bap_brand', 'value' => $q, 'compare' => 'LIKE' ),
+						array( 'key' => '_bap_model', 'value' => $q, 'compare' => 'LIKE' ),
+					),
+					'return'     => 'objects',
+				)
+			);
+			foreach ( $meta_prods as $p ) {
+				$by_id[ $p->get_id() ] = $p;
+			}
 			foreach ( array_slice( $by_id, 0, 5 ) as $p ) {
 				$thumb = $p->get_image_id() ? wp_get_attachment_image_url( $p->get_image_id(), 'thumbnail' ) : '';
 				$out['products'][] = array(

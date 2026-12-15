@@ -189,6 +189,42 @@ foreach ( $order->get_refunds() as $refund ) {
 				<?php endforeach; endforeach; ?></div>
 			</div><?php endif; ?>
 
+			<!-- Refund and Return Form -->
+			<div class="bap-card" style="margin-bottom:16px;">
+				<div class="bap-card-head">
+					<div class="bap-card-title"><?php echo bap_icon( 'refresh', 18 ); ?> ثبت استرداد وجه و مرجوعی سفارش</div>
+				</div>
+				<div class="bap-card-body">
+					<?php
+					$refundable = (float) $order->get_total() - (float) $order->get_total_refunded();
+					if ( $refundable > 0 ) : ?>
+						<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
+							<input type="hidden" name="action" value="bap_action">
+							<input type="hidden" name="do" value="order_create_refund">
+							<input type="hidden" name="order_id" value="<?php echo esc_attr( $order_id ); ?>">
+							<?php echo bap_nonce_field( 'bap_admin_post' ); ?>
+
+							<div style="display:flex;gap:10px;margin-bottom:10px;">
+								<div class="bap-field" style="flex:1;">
+									<span class="bap-label">مبلغ استرداد وجه (حداکثر <?php echo esc_html( bap_price_plain( $refundable ) ); ?>)</span>
+									<input type="number" step="any" name="refund_amount" class="bap-input" required placeholder="مبلغ استرداد">
+								</div>
+								<div class="bap-field" style="flex:2;">
+									<span class="bap-label">علت مرجوعی / استرداد</span>
+									<input type="text" name="refund_reason" class="bap-input" placeholder="علت بازگشت وجه">
+								</div>
+							</div>
+							<label class="bap-check" style="margin-bottom:10px;display:block;">
+								<input type="checkbox" name="restock_refunded_items" value="1"> بازگرداندن خودکار موجودی اقلام مرجوعی به انبار ووکامرس
+							</label>
+							<button type="submit" class="bap-btn bap-btn-outline bap-btn-sm">ثبت استرداد وجه در ووکامرس</button>
+						</form>
+					<?php else : ?>
+						<p class="bap-help">کل مبلغ این سفارش مسترد شده است.</p>
+					<?php endif; ?>
+				</div>
+			</div>
+
 			<!-- Shipment tracking: a single manual shipment per order. -->
 			<div class="bap-card" id="bap-shipment">
 				<div class="bap-card-head"><div class="bap-card-title"><?php echo bap_icon( 'box', 18 ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?> رهگیری ارسال</div></div>
@@ -198,7 +234,19 @@ foreach ( $order->get_refunds() as $refund ) {
 						<input type="hidden" name="action" value="bap_action"><input type="hidden" name="do" value="order_shipment"><input type="hidden" name="order_id" value="<?php echo esc_attr( $order_id ); ?>">
 						<input type="hidden" name="shipment_revision" value="<?php echo esc_attr( hash( 'sha256', wp_json_encode( array( (string) $order->get_meta( '_bap_shipping_carrier', true ), (string) $order->get_meta( '_bap_shipping_tracking', true ) ) ) ) ); ?>"><?php echo bap_nonce_field( 'bap_admin_post' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
 						<div class="bap-grid cols-2"><label class="bap-field"><span class="bap-label">شرکت حمل</span><input class="bap-input" type="text" name="shipping_carrier" maxlength="60" value="<?php echo esc_attr( $order->get_meta( '_bap_shipping_carrier', true ) ); ?>" placeholder="مثلاً پست یا تیپاکس"></label><label class="bap-field"><span class="bap-label">کد رهگیری مرسوله</span><input class="bap-input" type="text" name="shipping_tracking" maxlength="60" value="<?php echo esc_attr( $order->get_meta( '_bap_shipping_tracking', true ) ); ?>" autocomplete="off"></label></div>
-						<div class="bap-row"><button class="bap-btn bap-btn-primary bap-btn-sm" type="submit">ذخیره رهگیری</button><span class="bap-help">برای حذف اطلاعات، هر دو فیلد را خالی و ذخیره کنید.</span></div>
+						<div class="bap-row"><button class="bap-btn bap-btn-primary bap-btn-sm" type="submit">ذخیره رهگیری</button><span class="bap-help">برای حذف اطلاعات، هر دو فیلد را خالی و ذخیره کنید.</span>
+						<?php
+						$current_tracking = (string) $order->get_meta( '_bap_shipping_tracking', true );
+						$current_carrier  = (string) $order->get_meta( '_bap_shipping_carrier', true );
+						if ( $current_tracking ) : ?>
+							<div style="margin-top:8px;font-size:13px;">
+								<?php if ( 'post' === $current_carrier || false !== strpos( $current_carrier, 'پست' ) ) : ?>
+									<a href="https://tracking.post.ir/?id=<?php echo esc_attr( $current_tracking ); ?>" target="_blank" rel="noopener noreferrer" class="bap-btn bap-btn-outline bap-btn-xs" style="color:var(--bap-primary);">سامانه رهگیری شرکت ملی پست</a>
+								<?php elseif ( 'tipax' === $current_carrier || false !== strpos( $current_carrier, 'تیپاکس' ) ) : ?>
+									<a href="https://tipaxco.com/tracking?id=<?php echo esc_attr( $current_tracking ); ?>" target="_blank" rel="noopener noreferrer" class="bap-btn bap-btn-outline bap-btn-xs" style="color:var(--bap-primary);">سامانه رهگیری تیپاکس</a>
+								<?php endif; ?>
+							</div>
+						<?php endif; ?></div>
 					</form>
 				</div>
 			</div>

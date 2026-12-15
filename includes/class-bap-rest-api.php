@@ -179,6 +179,7 @@ class BAP_Rest_Api {
 		);
 
 		if ( bap_wc_active() && BAP_Capabilities::user_can( 'bap_manage_products' ) ) {
+			$prods_by_id = array();
 			$products = wc_get_products(
 				array(
 					'limit'  => 5,
@@ -188,12 +189,33 @@ class BAP_Rest_Api {
 				)
 			);
 			foreach ( $products as $p ) {
+				$prods_by_id[ $p->get_id() ] = $p;
+			}
+			$meta_p = wc_get_products(
+				array(
+					'limit'      => 5,
+					'status'     => array( 'publish', 'draft', 'pending', 'private' ),
+					'meta_query' => array(
+						'relation' => 'OR',
+						array( 'key' => '_bap_barcode', 'value' => $q, 'compare' => 'LIKE' ),
+						array( 'key' => '_bap_brand', 'value' => $q, 'compare' => 'LIKE' ),
+						array( 'key' => '_bap_model', 'value' => $q, 'compare' => 'LIKE' ),
+					),
+					'return'     => 'objects',
+				)
+			);
+			foreach ( $meta_p as $p ) {
+				$prods_by_id[ $p->get_id() ] = $p;
+			}
+			foreach ( array_slice( $prods_by_id, 0, 5 ) as $p ) {
 				$result['products'][] = array(
-					'id'    => $p->get_id(),
-					'name'  => $p->get_name(),
-					'sku'   => $p->get_sku(),
-					'price' => $p->get_price(),
-					'url'   => bap_url( 'product-edit', array( 'id' => $p->get_id() ) ),
+					'id'      => $p->get_id(),
+					'name'    => $p->get_name(),
+					'sku'     => $p->get_sku(),
+					'barcode' => (string) $p->get_meta( '_bap_barcode', true ),
+					'brand'   => (string) $p->get_meta( '_bap_brand', true ),
+					'price'   => $p->get_price(),
+					'url'     => bap_url( 'product-edit', array( 'id' => $p->get_id() ) ),
 				);
 			}
 		}

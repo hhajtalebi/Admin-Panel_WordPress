@@ -31,6 +31,7 @@ class BAP_Capabilities {
 			'bap_manage_orders'   => 'مدیریت سفارشات',
 			'bap_manage_customers'=> 'مدیریت مشتریان',
 			'bap_manage_inventory'=> 'مدیریت انبار',
+			'bap_manage_suppliers'=> 'مدیریت تأمین‌کنندگان و سفارش خرید',
 			'bap_manage_coupons'  => 'مدیریت کوپن‌ها و تخفیف‌ها',
 			'bap_view_reports'    => 'مشاهده گزارش‌ها',
 			'bap_manage_content'  => 'مدیریت محتوا و رسانه',

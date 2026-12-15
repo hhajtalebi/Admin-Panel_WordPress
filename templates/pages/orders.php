@@ -145,10 +145,31 @@ $range_info = bap_resolve_range( $date, $from, $to );
 			<span class="bap-badge tone-neutral"><?php echo esc_html( bap_fa_digits( $result['total'] ) ); ?> سفارش</span>
 		</form>
 
-		<div class="bap-table-wrap">
+		<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" id="bap-orders-bulk-form">
+			<input type="hidden" name="action" value="bap_action">
+			<input type="hidden" name="do" value="orders_bulk">
+			<input type="hidden" name="back_url" value="<?php echo esc_url( add_query_arg( $base_args, $base_url ) ); ?>">
+			<?php echo bap_nonce_field( 'bap_admin_post' ); ?>
+
+			<div class="bap-toolbar" style="border-top:1px solid #e4e7eb;padding:8px 12px;display:flex;align-items:center;gap:10px;background:#f8fafc;">
+				<select name="bulk_action" class="bap-select" style="max-width:200px;">
+					<option value="">عملیات گروهی...</option>
+					<optgroup label="تغییر وضعیت به:">
+						<option value="status_processing">در حال انجام</option>
+						<option value="status_completed">تکمیل‌شده</option>
+						<option value="status_on-hold">در انتظار بررسی</option>
+						<option value="status_cancelled">لغوشده</option>
+					</optgroup>
+					<option value="trash">انتقال به زباله‌دان</option>
+				</select>
+				<button type="submit" class="bap-btn bap-btn-outline bap-btn-sm">اجرا</button>
+			</div>
+
+			<div class="bap-table-wrap">
 			<table class="bap-table">
 				<thead>
 					<tr>
+						<th class="col-check" style="width:36px;"><input type="checkbox" data-bap-check-all aria-label="انتخاب همه"></th>
 						<th>شماره سفارش</th>
 						<th>مشتری</th>
 						<th>موبایل</th>
@@ -180,6 +201,7 @@ $range_info = bap_resolve_range( $date, $from, $to );
 						$phone = $order->get_billing_phone();
 						?>
 						<tr>
+							<td class="col-check"><input type="checkbox" name="ids[]" value="<?php echo esc_attr( $oid ); ?>" aria-label="انتخاب سفارش"></td>
 							<td>
 								<a class="row-title" href="<?php echo esc_url( bap_url( 'order', array( 'id' => $oid ) ) ); ?>">#<?php echo esc_html( bap_fa_digits( $order->get_order_number() ) ); ?></a>
 								<div class="row-sub">شناسه: <?php echo esc_html( bap_fa_digits( $oid ) ); ?></div>
@@ -207,6 +229,7 @@ $range_info = bap_resolve_range( $date, $from, $to );
 				</tbody>
 			</table>
 		</div>
+		</form>
 
 		<?php
 		BAP_Template::load_template(
