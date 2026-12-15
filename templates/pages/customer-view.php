@@ -236,6 +236,10 @@ $roles = (array) $user->roles;
 							</label>
 							<input type="text" id="cv-phone" name="phone" class="bap-input" dir="ltr" inputmode="tel" value="<?php echo esc_attr( $phone ); ?>">
 						</div>
+						<div class="bap-field">
+							<label class="bap-label" for="cv-notes">یادداشت داخلی مدیریت درباره مشتری</label>
+							<textarea id="cv-notes" name="customer_internal_notes" class="bap-input" rows="2" placeholder="اطلاعات اعتباری، یادداشت تماس، تخفیف‌های ویژه..."><?php echo esc_textarea( (string) get_user_meta( $user_id, '_bap_customer_internal_notes', true ) ); ?></textarea>
+						</div>
 						<div class="bap-field span-6">
 							<label class="bap-label" for="cv-company">شرکت</label>
 							<input type="text" id="cv-company" name="company" class="bap-input" value="<?php echo esc_attr( $company ); ?>">

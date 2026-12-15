@@ -458,6 +458,18 @@ class BAP_Module_Products {
 				$regular = $sale;
 			}
 			if ( null !== $cost ) { if ( '' === $cost ) { $product->delete_meta_data( '_bap_unit_cost' ); } else { $product->update_meta_data( '_bap_unit_cost', $cost ); } }
+			if ( isset( $post['bap_barcode'] ) ) {
+				$barcode = sanitize_text_field( (string) $post['bap_barcode'] );
+				if ( '' === $barcode ) { $product->delete_meta_data( '_bap_barcode' ); } else { $product->update_meta_data( '_bap_barcode', $barcode ); }
+			}
+			if ( isset( $post['bap_brand'] ) ) {
+				$brand = sanitize_text_field( (string) $post['bap_brand'] );
+				if ( '' === $brand ) { $product->delete_meta_data( '_bap_brand' ); } else { $product->update_meta_data( '_bap_brand', $brand ); }
+			}
+			if ( isset( $post['bap_model'] ) ) {
+				$model = sanitize_text_field( (string) $post['bap_model'] );
+				if ( '' === $model ) { $product->delete_meta_data( '_bap_model' ); } else { $product->update_meta_data( '_bap_model', $model ); }
+			}
 			$product->set_regular_price( $regular );
 			$product->set_sale_price( $sale );
 

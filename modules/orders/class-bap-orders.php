@@ -36,6 +36,7 @@ class BAP_Module_Orders {
 		BAP_Modules::register_post_handler( 'order_resend_email', array( __CLASS__, 'handle_resend_email' ), 'bap_manage_orders' );
 		BAP_Modules::register_post_handler( 'order_invoice', array( __CLASS__, 'handle_invoice' ), 'bap_manage_orders' );
 		BAP_Modules::register_post_handler( 'order_create_refund', array( __CLASS__, 'handle_create_refund' ), 'bap_manage_orders' );
+		BAP_Modules::register_post_handler( 'orders_bulk', array( __CLASS__, 'handle_bulk' ), 'bap_manage_orders' );
 	}
 
 	/**
@@ -1045,6 +1046,73 @@ class BAP_Module_Orders {
 		);
 
 		bap_redirect_detail( $back, 'saved', 'استرداد وجه با موفقیت در ووکامرس ثبت شد.' );
+	}
+
+
+	/**
+	 * Handle bulk operations on orders (status change, trash).
+	 *
+	 * @return void
+	 */
+	public static function handle_bulk() {
+		$post = wp_unslash( $_POST );
+		$back = isset( $post['back_url'] ) ? esc_url_raw( $post['back_url'] ) : bap_url( 'orders' );
+		$action = isset( $post['bulk_action'] ) ? sanitize_key( $post['bulk_action'] ) : '';
+		$ids = isset( $post['ids'] ) ? array_filter( array_map( 'absint', (array) $post['ids'] ) ) : array();
+
+		if ( empty( $ids ) ) {
+			bap_redirect_detail( $back, 'error_validation', 'هیچ سفارشی انتخاب نشده است.' );
+		}
+
+		if ( empty( $action ) ) {
+			bap_redirect_detail( $back, 'error_validation', 'عملیات گروهی انتخاب نشده است.' );
+		}
+
+		$count = 0;
+		if ( 0 === strpos( $action, 'status_' ) ) {
+			$new_status = substr( $action, 7 );
+			$allowed = array_keys( wc_get_order_statuses() );
+			if ( ! in_array( 'wc-' . $new_status, $allowed, true ) && ! in_array( $new_status, $allowed, true ) ) {
+				bap_redirect_detail( $back, 'error_validation', 'وضعیت درخواستی معتبر نیست.' );
+			}
+			foreach ( $ids as $order_id ) {
+				$order = wc_get_order( $order_id );
+				if ( $order && $order->get_status() !== $new_status ) {
+					$order->update_status( $new_status, 'تغییر وضعیت گروهی از طریق پنل مدیریت باقری' );
+					$count++;
+				}
+			}
+			BAP_Database::log_activity(
+				array(
+					'action'      => 'order_bulk_status',
+					'object_type' => 'order',
+					'object_id'   => 0,
+					'title'       => sprintf( 'تغییر وضعیت گروهی %d سفارش به %s', $count, bap_order_status_label( $new_status ) ),
+					'details'     => array( 'ids' => $ids, 'new_status' => $new_status ),
+				)
+			);
+			bap_redirect_detail( $back, 'saved', sprintf( 'وضعیت %d سفارش با موفقیت به‌روزرسانی شد.', $count ) );
+		} elseif ( 'trash' === $action ) {
+			foreach ( $ids as $order_id ) {
+				$order = wc_get_order( $order_id );
+				if ( $order ) {
+					$order->delete( false );
+					$count++;
+				}
+			}
+			BAP_Database::log_activity(
+				array(
+					'action'      => 'order_bulk_trash',
+					'object_type' => 'order',
+					'object_id'   => 0,
+					'title'       => sprintf( 'انتقال گروهی %d سفارش به زباله‌دان', $count ),
+					'details'     => array( 'ids' => $ids ),
+				)
+			);
+			bap_redirect_detail( $back, 'saved', sprintf( '%d سفارش به زباله‌دان منتقل شد.', $count ) );
+		}
+
+		bap_redirect_detail( $back, 'error_validation', 'عملیات درخواستی پشتیبانی نمی‌شود.' );
 	}
 
 }

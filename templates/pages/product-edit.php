@@ -579,7 +579,19 @@ $vis_options = array(
 				</div>
 				<div class="bap-form-section-body">
 					<div class="bap-field">
-						<label class="bap-label" for="sku">کد کالا (SKU)</label>
+						<label class="bap-label" for="bap_brand">برند / سازنده</label>
+							<input type="text" id="bap_brand" name="bap_brand" class="bap-input" value="<?php echo esc_attr( $is_new ? '' : $product->get_meta( '_bap_brand', true, 'edit' ) ); ?>" placeholder="مثلاً: رونیکس، توسن، ماکیتا">
+						</div>
+						<div class="bap-field span-4">
+							<label class="bap-label" for="bap_model">مدل کالا</label>
+							<input type="text" id="bap_model" name="bap_model" class="bap-input" value="<?php echo esc_attr( $is_new ? '' : $product->get_meta( '_bap_model', true, 'edit' ) ); ?>" placeholder="مثلاً: RH-1204">
+						</div>
+						<div class="bap-field span-4">
+							<label class="bap-label" for="bap_barcode">بارکد کالا</label>
+							<input type="text" id="bap_barcode" name="bap_barcode" class="bap-input" dir="ltr" value="<?php echo esc_attr( $is_new ? '' : $product->get_meta( '_bap_barcode', true, 'edit' ) ); ?>" placeholder="بارکد استاندارد">
+						</div>
+						<div class="bap-field span-4">
+							<label class="bap-label" for="sku">کد کالا (SKU)</label>
 						<input type="text" id="sku" name="sku" class="bap-input" value="<?php echo esc_attr( $sku ); ?>" dir="ltr" placeholder="مثلاً BAP-HAMMER-500">
 						<div class="bap-field-error" id="bap-sku-note"></div>
 						<div class="bap-help">SKU باید در کل فروشگاه یکتا باشد؛ هنگام ترک فیلد، تکراری بودن بررسی می‌شود.</div>
