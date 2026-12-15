@@ -18,9 +18,20 @@ $purchases_res = BAP_Suppliers::query_purchase_orders( array( 'limit' => 30 ) );
 $purchases = $purchases_res['rows'];
 ?>
 
-<div class="bap-tabs" style="margin-bottom:20px;display:flex;gap:10px;border-bottom:1px solid #e2e8f0;padding-bottom:10px;">
-	<a href="<?php echo esc_url( bap_url( 'suppliers', array( 'tab' => 'purchases' ) ) ); ?>" class="bap-btn <?php echo 'purchases' === $tab ? 'bap-btn-primary' : 'bap-btn-outline'; ?>">فاکتورهای خرید و ورود کالا</a>
-	<a href="<?php echo esc_url( bap_url( 'suppliers', array( 'tab' => 'suppliers' ) ) ); ?>" class="bap-btn <?php echo 'suppliers' === $tab ? 'bap-btn-primary' : 'bap-btn-outline'; ?>">فهرست تأمین‌کنندگان</a>
+<?php
+$export_type = 'suppliers' === $tab ? 'suppliers' : 'purchases';
+$csv_url  = wp_nonce_url( bap_admin_post_url( 'bap_export', array( 'type' => $export_type ) ), 'bap_export_' . $export_type, '_wpnonce' );
+$xlsx_url = wp_nonce_url( bap_admin_post_url( 'bap_export', array( 'type' => $export_type, 'format' => 'xlsx' ) ), 'bap_export_' . $export_type, '_wpnonce' );
+?>
+<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;border-bottom:1px solid #e2e8f0;padding-bottom:10px;">
+	<div class="bap-tabs" style="display:flex;gap:10px;">
+		<a href="<?php echo esc_url( bap_url( 'suppliers', array( 'tab' => 'purchases' ) ) ); ?>" class="bap-btn <?php echo 'purchases' === $tab ? 'bap-btn-primary' : 'bap-btn-outline'; ?>">فاکتورهای خرید و ورود کالا</a>
+		<a href="<?php echo esc_url( bap_url( 'suppliers', array( 'tab' => 'suppliers' ) ) ); ?>" class="bap-btn <?php echo 'suppliers' === $tab ? 'bap-btn-primary' : 'bap-btn-outline'; ?>">فهرست تأمین‌کنندگان</a>
+	</div>
+	<div style="display:flex;gap:8px;">
+		<a class="bap-btn bap-btn-outline bap-btn-sm" href="<?php echo esc_url( $csv_url ); ?>"><?php echo bap_icon( 'download', 14 ); ?> خروجی CSV</a>
+		<a class="bap-btn bap-btn-outline bap-btn-sm" href="<?php echo esc_url( $xlsx_url ); ?>"><?php echo bap_icon( 'download', 14 ); ?> خروجی Excel</a>
+	</div>
 </div>
 
 <?php if ( 'suppliers' === $tab ) : ?>
