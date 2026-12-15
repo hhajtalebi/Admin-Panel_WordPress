@@ -229,7 +229,11 @@ $roles = (array) $user->roles;
 							<input type="email" id="cv-email" name="email" class="bap-input" dir="ltr" value="<?php echo esc_attr( $user->user_email ); ?>">
 						</div>
 						<div class="bap-field span-6">
-							<label class="bap-label" for="cv-phone">موبایل</label>
+							<label class="bap-label" for="cv-phone">موبایل
+								<?php if ( get_user_meta( $user_id, '_bap_verified_mobile', true ) ) : ?>
+									<span class="bap-badge tone-success" style="font-size:11px;margin-right:6px;">احرازشده با OTP</span>
+								<?php endif; ?>
+							</label>
 							<input type="text" id="cv-phone" name="phone" class="bap-input" dir="ltr" inputmode="tel" value="<?php echo esc_attr( $phone ); ?>">
 						</div>
 						<div class="bap-field span-6">

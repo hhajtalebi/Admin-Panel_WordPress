@@ -60,7 +60,7 @@ class BAP_Modules {
 	 * @return array<string,string> module folder => absolute file path.
 	 */
 	public static function files() {
-		$modules = array( 'dashboard', 'products', 'categories', 'orders', 'customers', 'inventory', 'coupons', 'reports', 'content', 'media', 'settings', 'users', 'activity', 'notifications', 'system' );
+		$modules = array( 'dashboard', 'products', 'categories', 'orders', 'customers', 'inventory', 'suppliers', 'coupons', 'reports', 'content', 'media', 'settings', 'users', 'activity', 'notifications', 'system' );
 		$out     = array();
 		foreach ( $modules as $module ) {
 			$out[ $module ] = BAP_PLUGIN_DIR . 'modules/' . $module . '/class-bap-' . $module . '.php';

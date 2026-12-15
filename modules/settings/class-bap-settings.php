@@ -82,7 +82,7 @@ class BAP_Module_Settings {
 		if ( '' !== $key && ( strlen( $key ) > 256 || preg_match( '/[\x00-\x1f\x7f]/', $key ) ) ) { bap_redirect_detail( $back, 'error_validation', 'کلید وب‌سرویس معتبر نیست.' ); }
 		if ( $remove_key ) { $settings['api_key'] = ''; }
 		elseif ( '' !== $key ) { $settings['api_key'] = $key; }
-		$events = array( 'customer_new', 'customer_status', 'customer_completed', 'customer_cancelled', 'admin_new', 'customer_shipment' );
+		$events = array( 'customer_new', 'customer_status', 'customer_completed', 'customer_cancelled', 'admin_new', 'customer_shipment', 'customer_otp' );
 		$has_template = false;
 		foreach ( $events as $event ) {
 			$raw = isset( $post[ $event ] ) && is_string( $post[ $event ] ) ? trim( bap_normalize_digits( $post[ $event ] ) ) : '';

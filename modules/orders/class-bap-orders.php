@@ -35,6 +35,7 @@ class BAP_Module_Orders {
 		BAP_Modules::register_post_handler( 'order_remove_item', array( __CLASS__, 'handle_remove_item' ), 'bap_manage_orders' );
 		BAP_Modules::register_post_handler( 'order_resend_email', array( __CLASS__, 'handle_resend_email' ), 'bap_manage_orders' );
 		BAP_Modules::register_post_handler( 'order_invoice', array( __CLASS__, 'handle_invoice' ), 'bap_manage_orders' );
+		BAP_Modules::register_post_handler( 'order_create_refund', array( __CLASS__, 'handle_create_refund' ), 'bap_manage_orders' );
 	}
 
 	/**
@@ -980,8 +981,70 @@ class BAP_Module_Orders {
 		echo '<a class="bap-btn bap-btn-outline" href="' . esc_url( $xlsx ) . '">' . bap_icon( 'download', 15 ) . ' خروجی Excel</a>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 		echo '<a class="bap-btn bap-btn-outline" target="_blank" rel="noopener" href="' . esc_url( $pdf ) . '">' . bap_icon( 'print', 15 ) . ' خروجی PDF</a>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 	}
-}
 
-BAP_Module_Orders::register();
-add_action( 'bap_page_actions_bagheri-order', array( 'BAP_Module_Orders', 'page_actions_view' ) );
-add_action( 'bap_page_actions_bagheri-orders', array( 'BAP_Module_Orders', 'page_actions_list' ) );
+	/**
+	 * Create official WooCommerce order refund directly from Bagheri Admin Panel.
+	 * Restocks inventory if requested and records activity.
+	 *
+	 * @return void
+	 */
+	public static function handle_create_refund() {
+		$post = wp_unslash( $_POST );
+		$order_id = isset( $post['order_id'] ) ? absint( $post['order_id'] ) : 0;
+		$back = bap_url( 'order', array( 'id' => $order_id ) );
+
+		if ( ! $order_id ) {
+			bap_redirect_detail( $back, 'error_not_found', 'شناسه سفارش نامعتبر است.' );
+		}
+
+		$order = wc_get_order( $order_id );
+		if ( ! $order ) {
+			bap_redirect_detail( $back, 'error_not_found', 'سفارش یافت نشد.' );
+		}
+
+		$amount = isset( $post['refund_amount'] ) ? (float) bap_normalize_digits( (string) $post['refund_amount'] ) : 0.0;
+		$reason = isset( $post['refund_reason'] ) ? sanitize_text_field( (string) $post['refund_reason'] ) : '';
+		$restock = ! empty( $post['restock_refunded_items'] );
+
+		if ( $amount <= 0 ) {
+			bap_redirect_detail( $back, 'error_validation', 'مبلغ مرجوعی باید بیشتر از صفر باشد.' );
+		}
+
+		$max_refund = (float) $order->get_total() - (float) $order->get_total_refunded();
+		if ( $amount > $max_refund ) {
+			bap_redirect_detail( $back, 'error_validation', 'مبلغ مرجوعی نمی‌تواند بیشتر از مانده سفارش (' . bap_price_plain( $max_refund ) . ') باشد.' );
+		}
+
+		// Create refund using standard WooCommerce API.
+		$refund = wc_create_refund(
+			array(
+				'amount'         => $amount,
+				'reason'         => $reason,
+				'order_id'       => $order_id,
+				'restock_items'  => $restock,
+			)
+		);
+
+		if ( is_wp_error( $refund ) ) {
+			bap_redirect_detail( $back, 'error_validation', $refund->get_error_message() );
+		}
+
+		BAP_Database::log_activity(
+			array(
+				'action'      => 'order_refund_created',
+				'object_type' => 'order',
+				'object_id'   => $order_id,
+				'title'       => sprintf( 'ثبت استرداد وجه برای سفارش #%s به مبلغ %s', $order->get_order_number(), bap_price_plain( $amount ) ),
+				'details'     => array(
+					'refund_id' => $refund->get_id(),
+					'amount'    => $amount,
+					'reason'    => $reason,
+					'restock'   => $restock,
+				),
+			)
+		);
+
+		bap_redirect_detail( $back, 'saved', 'استرداد وجه با موفقیت در ووکامرس ثبت شد.' );
+	}
+
+}

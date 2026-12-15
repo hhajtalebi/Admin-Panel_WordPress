@@ -327,6 +327,15 @@ class BAP_Admin {
 				'menu'     => true,
 				'parent'   => 'bagheri-panel',
 			),
+			'bagheri-suppliers'     => array(
+				'title'    => 'تأمین‌کنندگان و خرید',
+				'cap'      => 'bap_manage_inventory',
+				'template' => 'suppliers.php',
+				'icon'     => 'inventory',
+				'group'    => 'shop',
+				'menu'     => true,
+				'parent'   => 'bagheri-panel',
+			),
 			'bagheri-coupons'       => array(
 				'title'    => 'تخفیف‌ها و کوپن‌ها',
 				'cap'      => 'bap_manage_coupons',

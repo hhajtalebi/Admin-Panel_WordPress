@@ -439,7 +439,7 @@ $tax_based_on_options = array(
 	<?php if ( ! current_user_can( 'manage_options' ) || ! is_super_admin() ) : ?>
 		<div class="bap-alert tone-warning">تنظیمات پیامک فقط برای مدیر کل سایت در دسترس است.</div>
 	<?php else : ?>
-		<?php $sms_settings = (array) get_option( 'woocommerce_bap_smsir_settings', array() ); $sms_events = array( 'customer_new' => 'ثبت سفارش مشتری', 'customer_status' => 'تغییر وضعیت سفارش مشتری', 'customer_completed' => 'سفارش تکمیل‌شده مشتری', 'customer_cancelled' => 'سفارش لغوشده مشتری', 'admin_new' => 'سفارش جدید مدیر', 'customer_shipment' => 'ثبت یا تغییر رهگیری مرسوله مشتری' ); ?>
+		<?php $sms_settings = (array) get_option( 'woocommerce_bap_smsir_settings', array() ); $sms_events = array( 'customer_new' => 'ثبت سفارش مشتری', 'customer_status' => 'تغییر وضعیت سفارش مشتری', 'customer_completed' => 'سفارش تکمیل‌شده مشتری', 'customer_cancelled' => 'سفارش لغوشده مشتری', 'admin_new' => 'سفارش جدید مدیر', 'customer_shipment' => 'ثبت یا تغییر رهگیری مرسوله مشتری', 'customer_otp' => 'کد یک‌بارمصرف ورود و ثبت‌نام مشتری (OTP)' ); ?>
 		<div class="bap-form-section" style="margin-bottom:16px">
 			<div class="bap-form-section-head"><span class="bap-form-section-title">بررسی محلی تنظیمات ذخیره‌شده</span></div>
 			<div class="bap-form-section-body">
