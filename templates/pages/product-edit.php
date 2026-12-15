@@ -212,6 +212,18 @@ $vis_options = array(
 							<div class="bap-field-error" id="bap-sale-note"></div>
 						</div>
 						<div class="bap-field span-4">
+							<label class="bap-label" for="bap_supplier_id">تأمین‌کننده اصلی</label>
+							<select id="bap_supplier_id" name="bap_supplier_id" class="bap-input">
+								<option value="0">بدون انتخاب / نامشخص</option>
+								<?php
+								$all_suppliers = class_exists( 'BAP_Suppliers' ) ? BAP_Suppliers::query_suppliers( array( 'limit' => 100 ) )['rows'] : array();
+								$curr_sup = $is_new ? 0 : absint( $product->get_meta( '_bap_supplier_id', true, 'edit' ) );
+								foreach ( $all_suppliers as $as ) : ?>
+									<option value="<?php echo esc_attr( $as['id'] ); ?>" <?php selected( $curr_sup, (int) $as['id'] ); ?>><?php echo esc_html( $as['name'] . ( $as['company'] ? ' (' . $as['company'] . ')' : '' ) ); ?></option>
+								<?php endforeach; ?>
+							</select>
+						</div>
+						<div class="bap-field span-4">
 							<label class="bap-label" for="bap_unit_cost">بهای خرید هر واحد (<?php echo esc_html( $currency ); ?>)</label>
 							<input type="text" id="bap_unit_cost" name="bap_unit_cost" class="bap-input" dir="ltr" inputmode="decimal" value="<?php echo esc_attr( $is_new ? '' : $product->get_meta( '_bap_unit_cost', true, 'edit' ) ); ?>" placeholder="نامشخص">
 							<div class="bap-help">فقط برای مدیریت؛ خالی یعنی نامشخص، صفر یعنی رایگان. قیمت فروش در فیلدهای جداگانه است.</div>
