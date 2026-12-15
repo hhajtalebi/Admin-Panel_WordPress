@@ -7,7 +7,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-if ( ! BAP_Capabilities::user_can( 'bap_manage_inventory' ) ) {
+if ( ! BAP_Capabilities::user_can( 'bap_manage_suppliers' ) ) {
 	wp_die( esc_html__( 'دسترسی غیرمجاز', 'bagheri-admin-panel' ), '', array( 'response' => 403 ) );
 }
 

@@ -50,6 +50,9 @@ class BAP_Auth_OTP {
 		add_shortcode( 'bagheri_login', array( __CLASS__, 'render_shortcode' ) );
 		add_shortcode( 'bap_mobile_login', array( __CLASS__, 'render_shortcode' ) );
 
+		// Hook into standard WooCommerce login form when enabled
+		add_action( 'woocommerce_login_form_end', array( __CLASS__, 'render_wc_login_button' ) );
+
 		// Clean up expired tokens periodically on daily maintenance.
 		add_action( 'bap_daily_maintenance', array( __CLASS__, 'cleanup_expired_tokens' ) );
 	}
@@ -1000,4 +1003,25 @@ class BAP_Auth_OTP {
 		<?php
 		return ob_get_clean();
 	}
+
+	/**
+	 * Render OTP login button in standard WooCommerce login form.
+	 *
+	 * @return void
+	 */
+	public static function render_wc_login_button() {
+		$login_page_url = function_exists( 'wc_get_page_permalink' ) ? wc_get_page_permalink( 'myaccount' ) : home_url();
+		$otp_modal_url  = add_query_arg( 'bap_otp_login', '1', $login_page_url );
+		?>
+		<div class="bap-wc-otp-login-wrap" style="margin-top:15px;text-align:center;border-top:1px dashed #cbd5e1;padding-top:12px;">
+			<a href="<?php echo esc_url( $otp_modal_url ); ?>" class="button bap-btn-otp" style="display:block;width:100%;text-align:center;background:#0ea5e9;color:#fff;border-radius:6px;padding:10px;text-decoration:none;font-weight:600;">
+				ورود سریع با شماره موبایل و کد یک‌بارمصرف (OTP)
+			</a>
+		</div>
+		<?php
+		if ( isset( $_GET['bap_otp_login'] ) ) {
+			echo '<div style="margin-top:20px;">' . self::render_shortcode() . '</div>';
+		}
+	}
+
 }

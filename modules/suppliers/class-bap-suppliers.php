@@ -18,8 +18,8 @@ class BAP_Module_Suppliers {
 	 * @return void
 	 */
 	public static function register() {
-		BAP_Modules::register_post_handler( 'supplier_save', array( __CLASS__, 'handle_save_supplier' ), 'bap_manage_inventory' );
-		BAP_Modules::register_post_handler( 'purchase_order_save', array( __CLASS__, 'handle_save_purchase_order' ), 'bap_manage_inventory' );
+		BAP_Modules::register_post_handler( 'supplier_save', array( __CLASS__, 'handle_save_supplier' ), 'bap_manage_suppliers' );
+		BAP_Modules::register_post_handler( 'purchase_order_save', array( __CLASS__, 'handle_save_purchase_order' ), 'bap_manage_suppliers' );
 	}
 
 	/**

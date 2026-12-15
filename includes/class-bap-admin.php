@@ -329,7 +329,7 @@ class BAP_Admin {
 			),
 			'bagheri-suppliers'     => array(
 				'title'    => 'تأمین‌کنندگان و خرید',
-				'cap'      => 'bap_manage_inventory',
+				'cap'      => 'bap_manage_suppliers',
 				'template' => 'suppliers.php',
 				'icon'     => 'inventory',
 				'group'    => 'shop',
