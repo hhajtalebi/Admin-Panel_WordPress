@@ -479,6 +479,42 @@ $net_rank = $net_rank_days ? BAP_Module_Reports::net_paid_movement( $net_rank_da
 	</div>
 </div>
 
+<!-- Suppliers Purchase Orders Summary -->
+<div class="bap-card" style="margin-bottom:20px;">
+	<div class="bap-card-head">
+		<div class="bap-card-title"><?php echo bap_icon( 'inventory', 18 ); ?> آخرین خریدهای ثبت‌شده از تأمین‌کنندگان</div>
+		<div style="display:flex;gap:6px;">
+			<a class="bap-btn bap-btn-ghost bap-btn-sm" href="<?php echo esc_url( bap_url( 'suppliers', array( 'tab' => 'purchases' ) ) ); ?>">مشاهده همه فاکتورها</a>
+			<a class="bap-btn bap-btn-ghost bap-btn-sm" href="<?php echo esc_url( wp_nonce_url( bap_admin_post_url( 'bap_export', array( 'type' => 'purchases', 'format' => 'xlsx' ) ), 'bap_export_purchases', '_wpnonce' ) ); ?>">Excel</a>
+		</div>
+	</div>
+	<div class="bap-card-body" style="padding:0">
+		<?php
+		$recent_po = class_exists( 'BAP_Suppliers' ) ? BAP_Suppliers::query_purchase_orders( array( 'limit' => 10 ) )['rows'] : array();
+		if ( empty( $recent_po ) ) : ?>
+			<div class="bap-empty" style="padding:20px;"><div class="bap-empty-title">هنوز فاکتور خریدی ثبت نشده است</div><div class="bap-empty-text">از صفحه «تأمین‌کنندگان و خرید» فاکتورهای ورودی کالا را ثبت کنید.</div></div>
+		<?php else : ?>
+			<div class="bap-table-wrap">
+				<table class="bap-table">
+					<thead><tr><th>شماره سفارش خرید</th><th>تأمین‌کننده</th><th>شماره فاکتور مبدأ</th><th>مبلغ خرید</th><th>وضعیت</th><th>تاریخ</th></tr></thead>
+					<tbody>
+						<?php foreach ( $recent_po as $rpo ) : ?>
+							<tr>
+								<td><strong><?php echo esc_html( $rpo['order_number'] ); ?></strong></td>
+								<td><?php echo esc_html( $rpo['supplier_name'] ? $rpo['supplier_name'] : '—' ); ?></td>
+								<td><?php echo esc_html( $rpo['invoice_ref'] ? $rpo['invoice_ref'] : '—' ); ?></td>
+								<td class="num"><strong><?php echo wp_kses_post( bap_price( $rpo['total_cost'] ) ); ?></strong></td>
+								<td><span class="bap-badge tone-success">تحویل و ثبت انبار</span></td>
+								<td class="text-muted"><?php echo esc_html( bap_format_date( strtotime( $rpo['created_gmt'] . ' UTC' ) ) ); ?></td>
+							</tr>
+						<?php endforeach; ?>
+					</tbody>
+				</table>
+			</div>
+		<?php endif; ?>
+	</div>
+</div>
+
 <!-- Inventory snapshot -->
 <div class="bap-card">
 	<div class="bap-card-head">
